@@ -1,28 +1,21 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:height="108dp"
     android:width="108dp"
+    android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Keep in sync with non-adaptive ic_launcher.xml -->
+    <!-- Rezmux neon cyan prompt chevron '>' -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M34,38
-                          h6
-                          l12,16
-                          l-12,16
-                          h-6
-                          l12,-16
-                          "
-        />
+        android:fillColor="#00E5FF"
+        android:pathData="M31,37h7.5l13,17l-13,17h-7.5l13,-17z" />
 
+    <!-- Rezmux electric violet command bar '_' -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M56,66
-                          h18
-                          v4
-                          h-18
-                          "
-        />
+        android:fillColor="#A855F7"
+        android:pathData="M55,66h21v5h-21z" />
 
+    <!-- Subtle top accent dot -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M71,39m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0" />
 </vector>

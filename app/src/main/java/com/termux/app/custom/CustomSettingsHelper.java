@@ -9,16 +9,19 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
 /**
- * Menghubungkan item Settings Termux ke panel Live Custom Tampilan (translucent overlay
- * langsung di atas terminal asli) dan dialog informasi developer asli Termux.
+ * Menghubungkan menu Rezmux Settings ke Rezmux Studio (live native overlay)
+ * serta dialog kredit developer asli Termux (GPLv3).
  */
 public final class CustomSettingsHelper {
 
     public static final String CREDIT_DIALOG_MESSAGE =
-        "Hasil modif saja tanpa mengubah apapun pada core atau sistem Termux.\n\n"
-            + "Modifikasi ini hanya menambahkan pengaturan tampilan "
-            + "(Custom Background Wallpaper, Opacity, Warna Teks, Kursor, Preset Tema, & Font) "
-            + "dengan live preview asli langsung di atas layar terminal.\n\n"
+        "REZMUX — Custom UI Edition\n\n"
+            + "Hasil modif tampilan & GUI saja tanpa mengubah core atau sistem Termux.\n"
+            + "Tambahan UI/Fitur Rezmux:\n"
+            + "• Ikon & Sidebar Dark Glass Rezmux\n"
+            + "• Tombol Cepat 'RZ' + Rezmux Studio 3-Tab (Live Preview Asli)\n"
+            + "• Wallpaper Background, Scale Mode, & Overlay Color Tint\n"
+            + "• 8 Preset Tema, Ukuran Teks Live, Gaya Kursor, Font Custom, & Preset Extra Keys\n\n"
             + "Developer Termux Asli:\n"
             + "• Pencipta (2015): Fredrik Fornwall (@fornwall)\n"
             + "• Maintainer & Tim: Termux Development Team "
@@ -53,7 +56,7 @@ public final class CustomSettingsHelper {
             if (creditPref != null) {
                 creditPref.setOnPreferenceClickListener(preference -> {
                     new AlertDialog.Builder(context)
-                        .setTitle("Info Modifikasi & Developer Asli")
+                        .setTitle("Tentang Rezmux & Developer Asli")
                         .setMessage(CREDIT_DIALOG_MESSAGE)
                         .setPositiveButton("Tutup", null)
                         .show();

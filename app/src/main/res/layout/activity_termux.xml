@@ -35,10 +35,10 @@
 
             <LinearLayout
                 android:id="@+id/left_drawer"
-                android:layout_width="240dp"
+                android:layout_width="256dp"
                 android:layout_height="match_parent"
                 android:layout_gravity="start"
-                android:background="@android:color/white"
+                android:background="#0F1420"
                 android:choiceMode="singleChoice"
                 android:divider="@android:color/transparent"
                 android:dividerHeight="0dp"
@@ -48,14 +48,45 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="#151C2C"
+                    android:gravity="center_vertical"
+                    android:paddingLeft="10dp"
+                    android:paddingTop="10dp"
+                    android:paddingRight="10dp"
+                    android:paddingBottom="10dp"
                     android:orientation="horizontal">
                     <ImageButton
                         android:id="@+id/settings_button"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
                         android:src="@drawable/ic_settings"
+                        android:tint="#E2E8F0"
                         android:background="@null"
                         android:contentDescription="@string/action_open_settings" />
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:paddingLeft="8dp"
+                        android:text="REZMUX"
+                        android:textColor="#00E5FF"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.08" />
+                    <Button
+                        android:id="@+id/rezmux_studio_button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:paddingLeft="10dp"
+                        android:paddingRight="10dp"
+                        android:text="Studio"
+                        android:textAllCaps="false"
+                        android:textColor="#041016"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:background="#00E5FF" />
                 </LinearLayout>
 
                 <ListView
@@ -71,6 +102,7 @@
                     style="?android:attr/buttonBarStyle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="#151C2C"
                     android:orientation="horizontal">
 
                     <Button
@@ -79,6 +111,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:textColor="#E2E8F0"
                         android:text="@string/action_toggle_soft_keyboard" />
 
                     <Button
@@ -87,6 +120,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:textColor="#00E5FF"
                         android:text="@string/action_new_session" />
                 </LinearLayout>
             </LinearLayout>

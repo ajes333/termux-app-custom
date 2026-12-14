@@ -13,7 +13,7 @@
 
 <resources>
 
-    <string name="application_name">&TERMUX_APP_NAME;</string>
+    <string name="application_name">Rezmux</string>
     <string name="shared_user_label">&TERMUX_APP_NAME; user</string>
 
 
@@ -127,7 +127,7 @@
 
 
     <!-- Termux Settings -->
-    <string name="title_activity_termux_settings">&TERMUX_APP_NAME; Settings</string>
+    <string name="title_activity_termux_settings">Rezmux Settings</string>
 
     <!-- Termux App Preferences -->
     <string name="termux_preferences_title">&TERMUX_APP_NAME;</string>
@@ -224,10 +224,10 @@
     <string name="about_preference_title">About</string>
 
     <!-- Custom Appearance Mod -->
-    <string name="custom_appearance_title">Custom Tampilan (Background &amp; Teks)</string>
-    <string name="custom_appearance_summary">Atur wallpaper background, opacity, warna teks, kursor, font &amp; live preview asli</string>
-    <string name="mod_credit_title">Info Modifikasi &amp; Developer Asli</string>
-    <string name="mod_credit_summary">Hasil modif saja tanpa mengubah apapun — Developer Termux asli: Fredrik Fornwall &amp; Termux Team (github.com/termux)</string>
+    <string name="custom_appearance_title">Rezmux Studio (Tampilan &amp; Fitur)</string>
+    <string name="custom_appearance_summary">Wallpaper, tint overlay, 8 tema, ukuran teks, kursor, font &amp; extra keys (live preview asli)</string>
+    <string name="mod_credit_title">Tentang Rezmux &amp; Developer Asli</string>
+    <string name="mod_credit_summary">Rezmux Custom UI — Hasil modif saja tanpa mengubah core Termux. Developer Termux asli: Fredrik Fornwall &amp; Termux Team (github.com/termux)</string>
 
     <!-- Donate Preference -->
     <string name="donate_preference_title">Donate</string>

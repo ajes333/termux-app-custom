@@ -528,6 +528,15 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
         settingsButton.setOnClickListener(v -> {
             startActivity(new Intent(this, SettingsActivity.class));
         });
+
+        View studioButton = findViewById(R.id.rezmux_studio_button);
+        if (studioButton != null) {
+            studioButton.setOnClickListener(v -> {
+                getDrawer().closeDrawers();
+                startActivity(new Intent(this, com.termux.app.custom.CustomThemeActivity.class));
+                overridePendingTransition(0, 0);
+            });
+        }
     }
 
     private void setNewSessionButtonView() {
@@ -882,7 +891,7 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
         }
     }
 
-    private void reloadActivityStyling() {
+    public void reloadActivityStyling() {
         if (mProperties!= null) {
             mProperties.loadTermuxPropertiesFromDisk();
 
