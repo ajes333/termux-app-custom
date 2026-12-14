@@ -27,17 +27,17 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.termux"
+        applicationId "com.rezmux"
         minSdkVersion project.properties.minSdkVersion.toInteger()
         targetSdkVersion project.properties.targetSdkVersion.toInteger()
-        versionCode 1004
+        versionCode 1005
         versionName "0.118.3"
 
         if (appVersionName) versionName = appVersionName
         validateVersionName(versionName)
 
-        manifestPlaceholders.TERMUX_PACKAGE_NAME = "com.termux"
-        manifestPlaceholders.TERMUX_APP_NAME = "Termux"
+        manifestPlaceholders.TERMUX_PACKAGE_NAME = "com.rezmux"
+        manifestPlaceholders.TERMUX_APP_NAME = "Rezmux"
         manifestPlaceholders.TERMUX_API_APP_NAME = "Termux:API"
         manifestPlaceholders.TERMUX_BOOT_APP_NAME = "Termux:Boot"
         manifestPlaceholders.TERMUX_FLOAT_APP_NAME = "Termux:Float"
@@ -142,47 +142,109 @@ def validateVersionName(String versionName) {
         throw new GradleException("The versionName '"  + versionName + "' is not a valid version as per semantic version '2.0.0' spec in the format 'major.minor.patch(-prerelease)(+buildmetadata)'. https://semver.org/spec/v2.0.0.html.")
 }
 
+def patchBootstrapForRezmux(File origFile, File outFile) {
+    // "/data/data/com.termux" (21 bytes) -> "/data/data/com.rezmux" (21 bytes):
+    // Panjang byte identik sehingga semua offset ELF, DT_RUNPATH, .so, & SYMLINKS tetap valid 100%.
+    byte[] oldBytes = "/data/data/com.termux".getBytes("US-ASCII")
+    byte[] newBytes = "/data/data/com.rezmux".getBytes("US-ASCII")
+
+    def zis = new java.util.zip.ZipInputStream(new BufferedInputStream(new FileInputStream(origFile)))
+    def zos = new java.util.zip.ZipOutputStream(new BufferedOutputStream(new FileOutputStream(outFile)))
+    try {
+        def entry
+        while ((entry = zis.nextEntry) != null) {
+            def baos = new ByteArrayOutputStream()
+            byte[] buf = new byte[16384]
+            int n
+            while ((n = zis.read(buf)) > 0) {
+                baos.write(buf, 0, n)
+            }
+            byte[] data = baos.toByteArray()
+
+            // In-place exact-length binary replacement
+            int limit = data.length - oldBytes.length
+            for (int i = 0; i <= limit; i++) {
+                if (data[i] == oldBytes[0] && data[i + 11] == oldBytes[11]) {
+                    boolean match = true
+                    for (int j = 1; j < oldBytes.length; j++) {
+                        if (data[i + j] != oldBytes[j]) {
+                            match = false
+                            break
+                        }
+                    }
+                    if (match) {
+                        System.arraycopy(newBytes, 0, data, i, newBytes.length)
+                        i += oldBytes.length - 1
+                    }
+                }
+            }
+
+            def outEntry = new java.util.zip.ZipEntry(entry.name)
+            outEntry.time = entry.time
+            zos.putNextEntry(outEntry)
+            zos.write(data)
+            zos.closeEntry()
+            zis.closeEntry()
+        }
+    } finally {
+        zis.close()
+        zos.close()
+    }
+    logger.quiet("Patched bootstrap prefix (/data/data/com.rezmux): " + outFile.name)
+}
+
 def downloadBootstrap(String arch, String expectedChecksum, String version) {
     def digest = java.security.MessageDigest.getInstance("SHA-256")
 
-    def localUrl = "src/main/cpp/bootstrap-" + arch + ".zip"
-    def file = new File(projectDir, localUrl)
-    if (file.exists()) {
+    def origFile = new File(projectDir, "src/main/cpp/bootstrap-" + arch + ".orig.zip")
+    def targetFile = new File(projectDir, "src/main/cpp/bootstrap-" + arch + ".zip")
+
+    boolean haveValidOrig = false
+    if (origFile.exists()) {
         def buffer = new byte[8192]
-        def input = new FileInputStream(file)
-        while (true) {
-            def readBytes = input.read(buffer)
-            if (readBytes < 0) break
-            digest.update(buffer, 0, readBytes)
+        def input = new FileInputStream(origFile)
+        try {
+            while (true) {
+                def readBytes = input.read(buffer)
+                if (readBytes < 0) break
+                digest.update(buffer, 0, readBytes)
+            }
+        } finally {
+            input.close()
         }
         def checksum = new BigInteger(1, digest.digest()).toString(16)
         while (checksum.length() < 64) { checksum = "0" + checksum }
         if (checksum == expectedChecksum) {
-            return
+            haveValidOrig = true
         } else {
-            logger.quiet("Deleting old local file with wrong hash: " + localUrl)
-            file.delete()
+            logger.quiet("Deleting old local file with wrong hash: " + origFile.name)
+            origFile.delete()
         }
     }
 
-    def remoteUrl = "https://github.com/termux/termux-packages/releases/download/bootstrap-" + version + "/bootstrap-" + arch + ".zip"
-    logger.quiet("Downloading " + remoteUrl + " ...")
+    if (!haveValidOrig) {
+        digest.reset()
+        def remoteUrl = "https://github.com/termux/termux-packages/releases/download/bootstrap-" + version + "/bootstrap-" + arch + ".zip"
+        logger.quiet("Downloading " + remoteUrl + " ...")
 
-    file.parentFile.mkdirs()
-    def out = new BufferedOutputStream(new FileOutputStream(file))
+        origFile.parentFile.mkdirs()
+        def out = new BufferedOutputStream(new FileOutputStream(origFile))
 
-    def connection = new URL(remoteUrl).openConnection()
-    connection.setInstanceFollowRedirects(true)
-    def digestStream = new java.security.DigestInputStream(connection.inputStream, digest)
-    out << digestStream
-    out.close()
+        def connection = new URL(remoteUrl).openConnection()
+        connection.setInstanceFollowRedirects(true)
+        def digestStream = new java.security.DigestInputStream(connection.inputStream, digest)
+        out << digestStream
+        out.close()
 
-    def checksum = new BigInteger(1, digest.digest()).toString(16)
-    while (checksum.length() < 64) { checksum = "0" + checksum }
-    if (checksum != expectedChecksum) {
-        file.delete()
-        throw new GradleException("Wrong checksum for " + remoteUrl + ": expected: " + expectedChecksum + ", actual: " + checksum)
+        def checksum = new BigInteger(1, digest.digest()).toString(16)
+        while (checksum.length() < 64) { checksum = "0" + checksum }
+        if (checksum != expectedChecksum) {
+            origFile.delete()
+            throw new GradleException("Wrong checksum for " + remoteUrl + ": expected: " + expectedChecksum + ", actual: " + checksum)
+        }
     }
+
+    patchBootstrapForRezmux(origFile, targetFile)
 }
 
 clean {
