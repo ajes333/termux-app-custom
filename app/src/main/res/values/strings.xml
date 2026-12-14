@@ -2,13 +2,13 @@
 
 <!DOCTYPE resources [
     <!ENTITY TERMUX_PACKAGE_NAME "com.rezmux">
-    <!ENTITY TERMUX_APP_NAME "Termux">
-    <!ENTITY TERMUX_API_APP_NAME "Termux:API">
-    <!ENTITY TERMUX_BOOT_APP_NAME "Termux:Boot">
-    <!ENTITY TERMUX_FLOAT_APP_NAME "Termux:Float">
-    <!ENTITY TERMUX_STYLING_APP_NAME "Termux:Styling">
-    <!ENTITY TERMUX_TASKER_APP_NAME "Termux:Tasker">
-    <!ENTITY TERMUX_WIDGET_APP_NAME "Termux:Widget">
+    <!ENTITY TERMUX_APP_NAME "Rezmux">
+    <!ENTITY TERMUX_API_APP_NAME "Rezmux:API">
+    <!ENTITY TERMUX_BOOT_APP_NAME "Rezmux:Boot">
+    <!ENTITY TERMUX_FLOAT_APP_NAME "Rezmux:Float">
+    <!ENTITY TERMUX_STYLING_APP_NAME "Rezmux:Styling">
+    <!ENTITY TERMUX_TASKER_APP_NAME "Rezmux:Tasker">
+    <!ENTITY TERMUX_WIDGET_APP_NAME "Rezmux:Widget">
     ]>
 
 <resources>
@@ -85,7 +85,7 @@
 
     <string name="action_report_issue">Report Issue</string>
     <string name="msg_generating_report">Generating Report</string>
-    <string name="msg_add_termux_debug_info">Add termux debug info to report?</string>
+    <string name="msg_add_termux_debug_info">Add Rezmux debug info to report?</string>
 
     <string name="error_styling_not_installed">The &TERMUX_STYLING_APP_NAME; Plugin App is not installed.</string>
     <string name="action_styling_install">Install</string>
@@ -226,8 +226,8 @@
     <!-- Custom Appearance Mod -->
     <string name="custom_appearance_title">Rezmux Studio (Tampilan &amp; Fitur)</string>
     <string name="custom_appearance_summary">Wallpaper, tint overlay, 8 tema, ukuran teks, kursor, font &amp; extra keys (live preview asli)</string>
-    <string name="mod_credit_title">Tentang Rezmux &amp; Developer Asli</string>
-    <string name="mod_credit_summary">Rezmux Custom UI — Hasil modif saja tanpa mengubah core Termux. Developer Termux asli: Fredrik Fornwall &amp; Termux Team (github.com/termux)</string>
+    <string name="mod_credit_title">Tentang Rezmux &amp; Developer</string>
+    <string name="mod_credit_summary">Rezmux — Dikembangkan oleh Aziz (aziz333&lt;/&gt;)</string>
 
     <!-- Donate Preference -->
     <string name="donate_preference_title">Donate</string>

@@ -32,6 +32,7 @@ import android.widget.Toast;
 
 import com.termux.R;
 import com.termux.app.custom.CustomThemeManager;
+import com.termux.app.custom.RezmuxEnvironmentHelper;
 import com.termux.app.terminal.TermuxActivityRootView;
 import com.termux.shared.activities.ReportActivity;
 import com.termux.shared.packages.PermissionUtils;
@@ -291,6 +292,7 @@ public final class TermuxActivity extends Activity implements ServiceConnection 
 
         isOnResumeAfterOnCreate = false;
 
+        RezmuxEnvironmentHelper.ensureConfigured(this);
         CustomThemeManager.applyToActivity(this);
     }
 

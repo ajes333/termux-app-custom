@@ -10,6 +10,7 @@ import android.util.Pair;
 import android.view.WindowManager;
 
 import com.termux.R;
+import com.termux.app.custom.RezmuxEnvironmentHelper;
 import com.termux.app.utils.CrashUtils;
 import com.termux.shared.file.FileUtils;
 import com.termux.shared.file.TermuxFileUtils;
@@ -102,6 +103,7 @@ final class TermuxInstaller {
             if(PREFIX_FILE_LIST == null || PREFIX_FILE_LIST.length == 0 || (PREFIX_FILE_LIST.length == 1 && TermuxConstants.TERMUX_TMP_PREFIX_DIR_PATH.equals(PREFIX_FILE_LIST[0].getAbsolutePath()))) {
                 Logger.logInfo(LOG_TAG, "The termux prefix directory \"" + TERMUX_PREFIX_DIR_PATH + "\" exists but is empty or only contains the tmp directory.");
             } else {
+                RezmuxEnvironmentHelper.ensureConfigured(activity);
                 whenDone.run();
                 return;
             }
@@ -225,7 +227,7 @@ final class TermuxInstaller {
                         ExecutionCommand executionCommand = new ExecutionCommand(-1,
                             termuxBootstrapSecondStageFile, null, null,
                             null, true, false);
-                        executionCommand.commandLabel = "Termux Bootstrap Second Stage Command";
+                        executionCommand.commandLabel = "Rezmux Bootstrap Second Stage Command";
                         executionCommand.backgroundCustomLogLevel = Logger.LOG_LEVEL_NORMAL;
                         TermuxTask termuxTask = TermuxTask.execute(activity, executionCommand, null, new TermuxShellEnvironmentClient(), true);
                         if (termuxTask == null || !executionCommand.isSuccessful() || executionCommand.resultData.exitCode != 0) {
@@ -240,6 +242,7 @@ final class TermuxInstaller {
                         }
                     }
 
+                    RezmuxEnvironmentHelper.ensureConfigured(activity);
                     Logger.logInfo(LOG_TAG, "Bootstrap packages installed successfully.");
                     activity.runOnUiThread(whenDone);
 

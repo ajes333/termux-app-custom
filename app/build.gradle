@@ -30,7 +30,7 @@ android {
         applicationId "com.rezmux"
         minSdkVersion project.properties.minSdkVersion.toInteger()
         targetSdkVersion project.properties.targetSdkVersion.toInteger()
-        versionCode 1005
+        versionCode 1006
         versionName "0.118.3"
 
         if (appVersionName) versionName = appVersionName
@@ -38,12 +38,12 @@ android {
 
         manifestPlaceholders.TERMUX_PACKAGE_NAME = "com.rezmux"
         manifestPlaceholders.TERMUX_APP_NAME = "Rezmux"
-        manifestPlaceholders.TERMUX_API_APP_NAME = "Termux:API"
-        manifestPlaceholders.TERMUX_BOOT_APP_NAME = "Termux:Boot"
-        manifestPlaceholders.TERMUX_FLOAT_APP_NAME = "Termux:Float"
-        manifestPlaceholders.TERMUX_STYLING_APP_NAME = "Termux:Styling"
-        manifestPlaceholders.TERMUX_TASKER_APP_NAME = "Termux:Tasker"
-        manifestPlaceholders.TERMUX_WIDGET_APP_NAME = "Termux:Widget"
+        manifestPlaceholders.TERMUX_API_APP_NAME = "Rezmux:API"
+        manifestPlaceholders.TERMUX_BOOT_APP_NAME = "Rezmux:Boot"
+        manifestPlaceholders.TERMUX_FLOAT_APP_NAME = "Rezmux:Float"
+        manifestPlaceholders.TERMUX_STYLING_APP_NAME = "Rezmux:Styling"
+        manifestPlaceholders.TERMUX_TASKER_APP_NAME = "Rezmux:Tasker"
+        manifestPlaceholders.TERMUX_WIDGET_APP_NAME = "Rezmux:Widget"
 
         externalNativeBuild {
             ndkBuild {
@@ -143,10 +143,11 @@ def validateVersionName(String versionName) {
 }
 
 def patchBootstrapForRezmux(File origFile, File outFile) {
-    // "/data/data/com.termux" (21 bytes) -> "/data/data/com.rezmux" (21 bytes):
+    // "data/data/com.termux" (20 bytes) -> "data/data/com.rezmux" (20 bytes):
+    // Cocok untuk "/data/data/com.termux", "./data/data/com.termux", dan "data/data/com.termux" (md5sums).
     // Panjang byte identik sehingga semua offset ELF, DT_RUNPATH, .so, & SYMLINKS tetap valid 100%.
-    byte[] oldBytes = "/data/data/com.termux".getBytes("US-ASCII")
-    byte[] newBytes = "/data/data/com.rezmux".getBytes("US-ASCII")
+    byte[] oldBytes = "data/data/com.termux".getBytes("US-ASCII")
+    byte[] newBytes = "data/data/com.rezmux".getBytes("US-ASCII")
 
     def zis = new java.util.zip.ZipInputStream(new BufferedInputStream(new FileInputStream(origFile)))
     def zos = new java.util.zip.ZipOutputStream(new BufferedOutputStream(new FileOutputStream(outFile)))
@@ -164,7 +165,7 @@ def patchBootstrapForRezmux(File origFile, File outFile) {
             // In-place exact-length binary replacement
             int limit = data.length - oldBytes.length
             for (int i = 0; i <= limit; i++) {
-                if (data[i] == oldBytes[0] && data[i + 11] == oldBytes[11]) {
+                if (data[i] == oldBytes[0] && data[i + 14] == oldBytes[14]) {
                     boolean match = true
                     for (int j = 1; j < oldBytes.length; j++) {
                         if (data[i + j] != oldBytes[j]) {
@@ -179,6 +180,20 @@ def patchBootstrapForRezmux(File origFile, File outFile) {
                 }
             }
 
+            // Rebrand MOTD bawaan bootstrap ke Rezmux
+            if (entry.name == "etc/motd") {
+                String motd = "\nWelcome to Rezmux!\nDeveloper: Aziz (aziz333</>)\n\n" +
+                    "Working with packages:\n" +
+                    " * Search:  pkg search <query>\n" +
+                    " * Install: pkg install <package>\n" +
+                    " * Upgrade: pkg upgrade\n" +
+                    " * Storage: rezmux-setup-storage\n\n"
+                data = motd.getBytes("UTF-8")
+            } else if (entry.name == "etc/motd.sh") {
+                String motdSh = new String(data, "UTF-8").replace("Termux", "Rezmux")
+                data = motdSh.getBytes("UTF-8")
+            }
+
             def outEntry = new java.util.zip.ZipEntry(entry.name)
             outEntry.time = entry.time
             zos.putNextEntry(outEntry)
@@ -190,7 +205,7 @@ def patchBootstrapForRezmux(File origFile, File outFile) {
         zis.close()
         zos.close()
     }
-    logger.quiet("Patched bootstrap prefix (/data/data/com.rezmux): " + outFile.name)
+    logger.quiet("Patched bootstrap prefix (data/data/com.rezmux): " + outFile.name)
 }
 
 def downloadBootstrap(String arch, String expectedChecksum, String version) {
@@ -252,6 +267,46 @@ clean {
         def tree = fileTree(new File(projectDir, 'src/main/cpp'))
         tree.include 'bootstrap-*.zip'
         tree.each { it.delete() }
+        delete new File(projectDir, 'src/main/jniLibs')
+    }
+}
+
+task compileRezmuxDebpatch() {
+    doLast {
+        File ndkDir = android.ndkDirectory
+        if (ndkDir == null || !ndkDir.exists()) {
+            throw new GradleException("Android NDK directory not found for compileRezmuxDebpatch")
+        }
+        File prebuiltRoot = new File(ndkDir, "toolchains/llvm/prebuilt")
+        File[] hostDirs = prebuiltRoot.listFiles()
+        if (hostDirs == null || hostDirs.length == 0) {
+            throw new GradleException("NDK LLVM prebuilt directory not found under " + prebuiltRoot)
+        }
+        File clangBinDir = new File(hostDirs[0], "bin")
+        File srcFile = new File(projectDir, "src/main/cpp/rezmux_debpatch.c")
+        def targets = [
+            "arm64-v8a"  : "aarch64-linux-android24-clang",
+            "armeabi-v7a": "armv7a-linux-androideabi24-clang",
+            "x86_64"     : "x86_64-linux-android24-clang",
+            "x86"        : "i686-linux-android24-clang"
+        ]
+        targets.each { abi, compilerName ->
+            File compiler = new File(clangBinDir, compilerName)
+            if (!compiler.exists()) {
+                throw new GradleException("NDK compiler not found: " + compiler.absolutePath)
+            }
+            File outDir = new File(projectDir, "src/main/jniLibs/" + abi)
+            outDir.mkdirs()
+            File outBin = new File(outDir, "librezmux_debpatch.so")
+            exec {
+                commandLine compiler.absolutePath,
+                    "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
+                    "-fPIE", "-pie", "-Wl,--gc-sections",
+                    "-o", outBin.absolutePath,
+                    srcFile.absolutePath
+            }
+            logger.quiet("Compiled native Rezmux dpkg wrapper (" + abi + "): " + outBin.absolutePath)
+        }
     }
 }
 
@@ -266,6 +321,7 @@ task downloadBootstraps() {
 }
 
 afterEvaluate {
+    preBuild.dependsOn(compileRezmuxDebpatch)
     android.applicationVariants.all { variant ->
         variant.javaCompileProvider.get().dependsOn(downloadBootstraps)
     }

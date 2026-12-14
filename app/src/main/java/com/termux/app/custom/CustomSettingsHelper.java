@@ -10,24 +10,21 @@ import androidx.preference.PreferenceFragmentCompat;
 
 /**
  * Menghubungkan menu Rezmux Settings ke Rezmux Studio (live native overlay)
- * serta dialog kredit developer asli Termux (GPLv3).
+ * serta dialog informasi aplikasi & developer Rezmux.
  */
 public final class CustomSettingsHelper {
 
     public static final String CREDIT_DIALOG_MESSAGE =
-        "REZMUX — Custom UI Edition\n\n"
-            + "Hasil modif tampilan & GUI saja tanpa mengubah core atau sistem Termux.\n"
-            + "Tambahan UI/Fitur Rezmux:\n"
-            + "• Ikon & Sidebar Dark Glass Rezmux\n"
-            + "• Tombol Cepat 'RZ' + Rezmux Studio 3-Tab (Live Preview Asli)\n"
+        "REZMUX — Terminal & Environment Suite\n\n"
+            + "Developer: Aziz (aziz333</>)\n"
+            + "Organisasi: REZZZ\n"
+            + "Package ID: com.rezmux\n\n"
+            + "Fitur Utama Rezmux:\n"
+            + "• Lingkungan Terminal & Package Manager Rezmux (com.rezmux)\n"
+            + "• Ikon, Sidebar Dark Glass, & Tombol Cepat 'RZ'\n"
+            + "• Rezmux Studio 3-Tab (Live Preview Asli)\n"
             + "• Wallpaper Background, Scale Mode, & Overlay Color Tint\n"
-            + "• 8 Preset Tema, Ukuran Teks Live, Gaya Kursor, Font Custom, & Preset Extra Keys\n\n"
-            + "Developer Termux Asli:\n"
-            + "• Pencipta (2015): Fredrik Fornwall (@fornwall)\n"
-            + "• Maintainer & Tim: Termux Development Team "
-            + "(agnostic-apollo, Henrik Grimler, Vishal Biswas, Leonid Plyushch, & komunitas)\n"
-            + "• Repositori Resmi: https://github.com/termux/termux-app\n"
-            + "• Lisensi: GNU GPLv3";
+            + "• 8 Preset Tema, Ukuran Teks Live, Gaya Kursor, Font Custom, & Preset Extra Keys";
 
     private CustomSettingsHelper() {
     }
@@ -56,7 +53,7 @@ public final class CustomSettingsHelper {
             if (creditPref != null) {
                 creditPref.setOnPreferenceClickListener(preference -> {
                     new AlertDialog.Builder(context)
-                        .setTitle("Tentang Rezmux & Developer Asli")
+                        .setTitle("Tentang Rezmux & Developer")
                         .setMessage(CREDIT_DIALOG_MESSAGE)
                         .setPositiveButton("Tutup", null)
                         .show();
